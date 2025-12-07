@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: example-service
+
+server:
+  port: 8081
+
+api:
+  tracking:
+    enabled: true
+    collector-url: http://localhost:8080
+    service-name: example-service
+    rate-limit:
+      enabled: true
+      requests-per-second: 10
+      burst-size: 20
+

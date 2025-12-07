@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: central-collector
+
+server:
+  port: 8080
+
+jwt:
+  secret: mySecretKeyForJWTTokenGenerationThatIsAtLeast256BitsLong
+  expiration: 86400000
+
+logging:
+  level:
+    com.apimonitoring: DEBUG
+
