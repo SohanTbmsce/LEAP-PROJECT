@@ -1,0 +1,10 @@
+api:
+  tracking:
+    enabled: true
+    collector-url: http://localhost:8080
+    service-name: ${spring.application.name:unknown-service}
+    rate-limit:
+      enabled: true
+      requests-per-second: 100
+      burst-size: 200
+

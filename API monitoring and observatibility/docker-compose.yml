@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  mongodb-logs:
+    image: mongo:7.0
+    container_name: mongodb-logs
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: api_logs
+    volumes:
+      - mongodb-logs-data:/data/db
+    networks:
+      - monitoring-network
+
+  mongodb-metadata:
+    image: mongo:7.0
+    container_name: mongodb-metadata
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_DATABASE: api_metadata
+    volumes:
+      - mongodb-metadata-data:/data/db
+    networks:
+      - monitoring-network
+
+  central-collector:
+    build:
+      context: ./central-collector
+      dockerfile: Dockerfile
+    container_name: central-collector
+    ports:
+      - "8080:8080"
+    environment:
+      LOGS_MONGODB_URI: mongodb://mongodb-logs:27017/api_logs
+      METADATA_MONGODB_URI: mongodb://mongodb-metadata:27017/api_metadata
+      JWT_SECRET: mySecretKeyForJWTTokenGenerationThatIsAtLeast256BitsLong
+    depends_on:
+      - mongodb-logs
+      - mongodb-metadata
+    networks:
+      - monitoring-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    depends_on:
+      - central-collector
+    networks:
+      - monitoring-network
+    restart: unless-stopped
+
+volumes:
+  mongodb-logs-data:
+  mongodb-metadata-data:
+
+networks:
+  monitoring-network:
+    driver: bridge
+
